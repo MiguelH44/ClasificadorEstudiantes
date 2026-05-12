@@ -1,4 +1,3 @@
-
 import streamlit as st
 import joblib
 import pandas as pd
@@ -48,22 +47,23 @@ if st.button('Predecir Deserción'):
                               columns=['edad', 'promedio', 'asistencia', 'horas_estudio', 'uso_plataforma',
                                        'materias_perdidas', 'nivel_socioeconomico', 'trabaja', 'acceso_internet'])
 
-    # Realizar la predicción
-    prediction = model.predict(input_data)[0]
-    prediction_proba = model.predict_proba(input_data)[0]
-
+    # Realizar la predicción de probabilidad
+    prediction_proba_positive = model.predict_proba(input_data)[0, 1]
+    
+    # Definir el umbral de 0.5 para la decisión de deserción
+    threshold = 0.5
+    
     st.header('Resultado de la Predicción')
-    if prediction == 1:
-        st.error('**¡RIESGO DE DESERCIÓN!**')
-        st.write(f'El modelo predice una alta probabilidad de deserción.')
-        st.write(f'Probabilidad de deserción: **{prediction_proba[1]:.2f}**')
+    if prediction_proba_positive >= threshold:
+        st.error('**¡RIESGO ALTO DE DESERCIÓN!**')
+        st.write(f'El modelo predice una probabilidad de deserción de: **{prediction_proba_positive:.2f}**')
         st.write('Se recomienda una intervención temprana para este estudiante.')
     else:
         st.success('**BAJO RIESGO DE DESERCIÓN**')
-        st.write(f'El modelo predice una baja probabilidad de deserción.')
-        st.write(f'Probabilidad de no deserción: **{prediction_proba[0]:.2f}**')
+        st.write(f'El modelo predice una probabilidad de deserción de: **{prediction_proba_positive:.2f}**')
         st.write('Este estudiante probablemente continuará sus estudios sin problemas de deserción.')
 
 st.markdown("""
 ---
 *Nota: Este modelo es una herramienta de apoyo y sus predicciones deben ser interpretadas con cautela y complementadas con el juicio profesional.*""")
+
